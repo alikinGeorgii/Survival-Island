@@ -1,16 +1,19 @@
-#include "state.h"
+#include "state.h" 
 #include <cstdlib> 
 #include <algorithm>
 
-//смена времени и суток
-void advanceTime(Player &player) { 
-  if (player.time != 3) { player.time++;
+void advanceTime(Player &player) {
+if (player.time != 3) {
+  player.time++;
+
   player.food -= rand() % 9 + 1;
   player.water -= rand() % 9 + 1;
 
   if (player.food <= 0 || player.water <= 0) {
     player.hp -= 15;
   }
+
+  player.stamina += rand() % 10 + 5;
 } else {
   player.time = 1;
   player.day++;
@@ -35,8 +38,11 @@ player.hp = std::clamp(player.hp, 0, 100);
 player.stamina = std::clamp(player.stamina, 0, 100);
 }
 
-//проверка конца игры
+
 bool checkGameOver(const Player &player) {
-  if (player.hp <= 0 || player.day >= 5) return true;
-  return false;
+  if (player.hp <= 0 || player.day > 5) {
+    return true;
+}
+return false;
+
 }
