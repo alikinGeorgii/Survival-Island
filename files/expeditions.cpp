@@ -45,26 +45,26 @@ std::wstring doExpedition(Player &player, Location loc) {
       int s = rand() % 30 + 15;
       player.stamina += s;
       result = L"Нашёл какао-бобы: выносливость +" + std::to_wstring(s);
-    } else if (roll < 75) {
+    } else if (roll < 88) {
       result = L"Заблудился и вернулся ни с чем";
     } else {
-      player.hp -= 20;
-      result = L"Укусила змея: HP -20";
+      player.hp -= 15;
+      result = L"Укусила змея: HP -15";
     }
   } else { // скалы: вода, риск падения
     if (roll < 50) {
       int w = rand() % 20 + 10;
       player.water += w;
       result = L"Нашёл ручей: вода +" + std::to_wstring(w);
-    } else if (roll < 75) {
+    } else if (roll < 88) {
       result = L"Ничего не нашёл";
     } else {
-      player.hp -= 15;
-      result = L"Сорвался со скалы: HP -15";
+      player.hp -= 10;
+      result = L"Сорвался со скалы: HP -10";
     }
   }
 
-  if (loc == Location::Wreck && rand() % 100 < 30) { // 30% найти доску
+  if (loc == Location::Wreck && rand() % 100 < 45) { // 45% найти доску
     planks++;
     result += L". Нашёл доску (" + std::to_wstring(planks) + L"/" +
               std::to_wstring(PLANKS_FOR_RAFT) + L")";
