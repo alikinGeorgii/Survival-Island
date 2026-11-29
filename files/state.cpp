@@ -39,7 +39,7 @@ void advanceTime(Player &player) {
 
 // проверка конца игры
 bool checkGameOver(const Player &player) {
-  if (player.hp <= 0 || player.day >= 5)
+  if (player.hp <= 0 || player.day > 5)
     return true;
   return false;
 }
