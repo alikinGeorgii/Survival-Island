@@ -7,6 +7,7 @@ void advanceTime(Player &player) {
   if (player.time != 3) { player.time++;
   player.food -= rand() % 9 + 1;
   player.water -= rand() % 9 + 1;
+  player.stamina += rand() % 10 + 5;
 
   if (player.food <= 0 || player.water <= 0) {
     player.hp -= 15;

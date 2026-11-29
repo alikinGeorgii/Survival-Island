@@ -113,30 +113,12 @@ void runSurvival(sf::RenderWindow &window, GameState &state, Player &player) {
       player.trsDone = true;
     }
     if (timeBtn.getGlobalBounds().contains(pos)) {
-      if (player.time != 3) {
-        player.time++;
-
-        player.food -= rand() % 9 + 1;
-        player.water -= rand() % 9 + 1;
-        if (player.food <= 0 || player.water <= 0) {
-          player.hp -= 15;
-        }
-        player.stamina += rand() % 10 + 5;
-      } else {
-        player.time = 1;
-        player.day++;
-
-        player.food -= rand() % 15 + 1;
-        player.water -= rand() % 15 + 1;
-        if (player.food <= 0 || player.water <= 0) {
-          player.hp -= 30;
-        }
-        player.stamina += rand() % 30 + 20;
+      int dayBefore = player.day;
+      advanceTime(player);
+      if (player.day != dayBefore)
         lastMessage = randomEvent(player);
-      }
-      player.foodDone = false;
-      player.trsDone = false;
-      player.waterDone = false;
+      else
+        lastMessage = L"";
     }
     player.food = std::clamp(player.food, 0, 100);
     player.water = std::clamp(player.water, 0, 100);
@@ -144,10 +126,8 @@ void runSurvival(sf::RenderWindow &window, GameState &state, Player &player) {
     player.stamina = std::clamp(player.stamina, 0, 100);
   }
 
-  if (player.hp <= 0)
-    state = GameState::GameOver;
-  else if (player.day > 5)
-    state = GameState::Victory;
+  if (checkGameOver(player))
+    state = (player.hp <= 0) ? GameState::GameOver : GameState::Victory;
 
   wasPressed = pressed;
   foodBtn.setFillColor(player.foodDone ? sf::Color(120, 120, 120)
