@@ -8,7 +8,14 @@
 #include <ctime>
 #include <string>
 
-enum class GameState { Menu, Survival, Expedition, GameOver, Victory };
+enum class GameState {
+  Menu,
+  Survival,
+  Expedition,
+  GameOver,
+  Victory,
+  SecretEnding
+};
 
 static std::wstring lastMessage = L"";
 
@@ -102,6 +109,16 @@ void runSurvival(sf::RenderWindow &window, GameState &state, Player &player) {
   timeTxt.setPosition({520.f, 655.f});
   timeTxt.setFillColor(sf::Color::Black);
 
+  // кнопка: постройка плота
+  static sf::RectangleShape secretEndBtn({200.f, 50.f});
+  static sf::Text secretEndTxt(font, L"Построить плот");
+  secretEndBtn.setPosition({1050.f, 500.f});
+  secretEndBtn.setFillColor(sf::Color::White);
+  secretEndBtn.setOutlineThickness(-1.5f);
+  secretEndBtn.setOutlineColor(sf::Color::Black);
+  secretEndTxt.setPosition({1060.f, 505.f});
+  secretEndTxt.setFillColor(sf::Color::Black);
+
   static bool wasPressed = false;
   bool pressed = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
   if (pressed && !wasPressed) {
@@ -120,17 +137,19 @@ void runSurvival(sf::RenderWindow &window, GameState &state, Player &player) {
     }
     if (timeBtn.getGlobalBounds().contains(pos)) {
       advanceTime(player);
-      if (player.time != 1)
-        player.stamina = std::clamp(player.stamina + rand() % 10 + 5, 0, 100);
-      else
+      if (player.time == 1)
         lastMessage = randomEvent(player);
     }
+    if (secretEndBtn.getGlobalBounds().contains(pos)) {
+      state = GameState::SecretEnding;
+    }
   }
-
-  if (player.hp <= 0)
-    state = GameState::GameOver;
-  else if (player.day > 5)
-    state = GameState::Victory;
+  if (checkGameOver(player)) {
+    if (player.hp <= 0)
+      state = GameState::GameOver;
+    else
+      state = GameState::Victory;
+  }
 
   wasPressed = pressed;
   foodBtn.setFillColor(player.foodDone ? sf::Color(120, 120, 120)
@@ -139,6 +158,7 @@ void runSurvival(sf::RenderWindow &window, GameState &state, Player &player) {
                                          : sf::Color::White);
   trsBtn.setFillColor(player.trsDone ? sf::Color(120, 120, 120)
                                      : sf::Color::White);
+
   if (player.time == 1) {
     bg.setTexture(bgM);
   } else if (player.time == 2) {
@@ -165,6 +185,59 @@ void runSurvival(sf::RenderWindow &window, GameState &state, Player &player) {
   window.draw(msg);
   window.draw(timeBtn);
   window.draw(timeTxt);
+  if (planks >= PLANKS_FOR_RAFT) {
+    window.draw(secretEndBtn);
+    window.draw(secretEndTxt);
+  }
+}
+
+void runSecretEnding(sf::RenderWindow &window, GameState state,
+                     Player &player) {
+  static const sf::Texture backg("../assets/escape.jpg");
+  static sf::Sprite bg(backg);
+  static sf::Font font("../assets/Oswald.ttf");
+
+  static sf::RectangleShape dark({1280.f, 720.f});
+  dark.setFillColor(sf::Color(0, 0, 0, 160));
+
+  static sf::Text title(font, L"", 60);
+  title.setString(L"Вы спаслись!");
+  title.setPosition({480.f, 250.f});
+  title.setFillColor(sf::Color::Green);
+
+  static sf::Text info(font, L"", 30);
+  info.setString(L"Прожито дней: " + std::to_wstring(player.day - 1));
+  info.setPosition({520.f, 340.f});
+  info.setFillColor(sf::Color::White);
+
+  static sf::RectangleShape menuBtn({200.f, 50.f});
+  static sf::Text menuText(font, L"В меню");
+  menuBtn.setPosition({540.f, 450.f});
+  menuBtn.setFillColor(sf::Color::White);
+  menuBtn.setOutlineThickness(-1.5f);
+  menuBtn.setOutlineColor(sf::Color::Black);
+  menuText.setPosition({600.f, 455.f});
+  menuText.setFillColor(sf::Color::Black);
+
+  static bool wasPressed = false;
+  bool pressed = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
+  if (pressed && !wasPressed) {
+    sf::Vector2f pos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+    if (menuBtn.getGlobalBounds().contains(pos)) {
+      player = Player(); // сброс игрока: все статы и флаги по умолчанию
+      planks = 0;
+      lastMessage = L"";
+      state = GameState::Menu;
+    }
+  }
+  wasPressed = pressed;
+
+  window.draw(bg);
+  window.draw(dark);
+  window.draw(title);
+  window.draw(info);
+  window.draw(menuBtn);
+  window.draw(menuText);
 }
 
 void runEnd(sf::RenderWindow &window, GameState &state, Player &player,
@@ -244,6 +317,8 @@ int main() {
       runEnd(window, cur_state, player, false);
     } else if (cur_state == GameState::Victory) {
       runEnd(window, cur_state, player, true);
+    } else if (cur_state == GameState::SecretEnding) {
+      runSecretEnding(window, cur_state, player);
     }
 
     // Draw the sprite
