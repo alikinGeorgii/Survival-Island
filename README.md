@@ -24,14 +24,18 @@
 Потребуются компилятор с поддержкой C++17 (например, `g++`), **CMake** и библиотека **SFML 3.0**.
 
 ```text
-git clone [git@github.com:alikinGeorgii/Survival-Island.git](https://github.com/alikinGeorgii/Survival-Island/tree/main)
+git clone https://github.com/alikinGeorgii/Survival-Island/
 cd Survival-Island
 cmake -B build
 cmake --build build
 ./build/SurvivalGame
+```
 
 ### Зависимости
 
 * Компилятор с поддержкой C++17 или новее (например, `g++` или `clang++`).
 * Библиотека **SFML 3.0** (`SFML::Graphics`, `SFML::Window`, `SFML::System`).
-
+### Участники и их роль
+Манько Валерия — логика смены времени суток и дней, расход ресурсов и восстановление стамины, проверка конца игры (state.h, state.cpp).
+Ахатов Тимур — вылазки по локациям, поиск досок на обломках и ночные случайные события (expeditions.h, expeditions.cpp).
+Аликин Георгий — главный экран, игровой цикл, HUD, экраны концовок со сбросом прогресса, интеграция модулей и README.md (main.cpp).
