@@ -3,7 +3,6 @@
 #include "survival.h"
 #include <SFML/Graphics.hpp>
 #include <SFML/Graphics/Sprite.hpp>
-#include <algorithm>
 #include <cstdlib>
 #include <ctime>
 #include <string>
@@ -57,7 +56,22 @@ void gameInterface(sf::RenderWindow &window, const Player &player) {
                           std::to_wstring(player.stamina) + L"\nДоски: " +
                           std::to_wstring(planks) + L"/" +
                           std::to_wstring(PLANKS_FOR_RAFT));
-  info.setPosition({20.f, 20.f});
+  info.setCharacterSize(24);
+  info.setPosition({32.f, 28.f});
+  info.setFillColor(sf::Color::White);
+
+  sf::FloatRect bounds = info.getLocalBounds();
+  float padX = 12.f;
+  float padY = 8.f;
+
+  sf::RectangleShape panel(
+      {bounds.size.x + padX * 2.f, bounds.size.y + padY * 2.f});
+  panel.setPosition({info.getPosition().x + bounds.position.x - padX,
+                     info.getPosition().y + bounds.position.y - padY});
+  panel.setFillColor(sf::Color(0, 0, 0, 150)); // полупрозрачный тёмный фон
+  panel.setOutlineThickness(1.5f);
+  panel.setOutlineColor(sf::Color(255, 255, 255, 120));
+  window.draw(panel);
   window.draw(info);
 }
 
@@ -191,7 +205,7 @@ void runSurvival(sf::RenderWindow &window, GameState &state, Player &player) {
   }
 }
 
-void runSecretEnding(sf::RenderWindow &window, GameState state,
+void runSecretEnding(sf::RenderWindow &window, GameState &state,
                      Player &player) {
   static const sf::Texture backg("../assets/escape.jpg");
   static sf::Sprite bg(backg);
