@@ -28,7 +28,7 @@ git clone https://github.com/alikinGeorgii/Survival-Island
 cd Survival-Island
 cmake -B build
 cmake --build build
-./build/SurvivalGame
+./build/game
 ```
 
 ### Зависимости
